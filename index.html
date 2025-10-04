@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Timetable API Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    h2 { margin-top: 40px; }
+    .response-box {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      background: #f9f9f9;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Test Timetable API</h1>
+
+  <!-- Upload CSV -->
+  <h2>Upload CSV</h2>
+  <input type="file" id="csvFile">
+  <input type="number" id="csvVersion" placeholder="Optional version">
+  <button onclick="uploadFile('csv')">Upload CSV</button>
+  <div id="csvResponse" class="response-box"></div>
+
+  <!-- Upload Excel -->
+  <h2>Upload Excel</h2>
+  <input type="file" id="excelFile">
+  <input type="number" id="excelVersion" placeholder="Optional version">
+  <button onclick="uploadFile('excel')">Upload Excel</button>
+  <div id="excelResponse" class="response-box"></div>
+
+  <!-- Get All Slots -->
+  <h2>Get All Slots</h2>
+  <button onclick="getAllSlots()">Fetch Slots</button>
+  <div id="slotsResponse" class="response-box"></div>
+
+  <!-- Get Version -->
+  <h2>Get Timetable Version</h2>
+  <button onclick="getVersion()">Fetch Version</button>
+  <div id="versionResponse" class="response-box"></div>
+
+  <!-- Update Version -->
+  <h2>Update Version</h2>
+  <input type="number" id="updateVersion" placeholder="New version number">
+  <input type="text" id="updateNote" placeholder="Optional note">
+  <button onclick="updateVersion()">Update Version</button>
+  <div id="updateResponse" class="response-box"></div>
+
+  <!-- Increment Version -->
+  <h2>Increment Version</h2>
+  <input type="text" id="incrementNote" placeholder="Optional note">
+  <button onclick="incrementVersion()">Increment Version</button>
+  <div id="incrementResponse" class="response-box"></div>
+
+  <script>
+    const BASE_URL = "https://studentcui-3f951ba852c4.herokuapp.com/api/timetable";
+
+    // Upload CSV/Excel
+    function uploadFile(type) {
+      const input = type === "csv" ? document.getElementById("csvFile") : document.getElementById("excelFile");
+      const versionInput = type === "csv" ? document.getElementById("csvVersion") : document.getElementById("excelVersion");
+      const file = input.files[0];
+      if (!file) { alert("Please select a file!"); return; }
+
+      const version = versionInput.value ? Number(versionInput.value) : null;
+
+      const formData = new FormData();
+      formData.append("file", file);
+      if (version) formData.append("version", version);
+
+      const url = type === "csv" ? `${BASE_URL}/upload` : `${BASE_URL}/upload-excel`;
+
+      fetch(url, { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(data => document.getElementById(type + "Response").innerText = JSON.stringify(data, null, 2))
+        .catch(err => document.getElementById(type + "Response").innerText = "Error: " + err);
+    }
+
+    // Get all slots
+    function getAllSlots() {
+      fetch(`${BASE_URL}/all`)
+        .then(res => res.json())
+        .then(data => document.getElementById("slotsResponse").innerText = JSON.stringify(data, null, 2))
+        .catch(err => document.getElementById("slotsResponse").innerText = "Error: " + err);
+    }
+
+    // Get current version
+    function getVersion() {
+      fetch(`${BASE_URL}/version`)
+        .then(res => res.json())
+        .then(data => document.getElementById("versionResponse").innerText = JSON.stringify(data, null, 2))
+        .catch(err => document.getElementById("versionResponse").innerText = "Error: " + err);
+    }
+
+    // Update version explicitly
+    function updateVersion() {
+      const version = document.getElementById("updateVersion").value;
+      const note = document.getElementById("updateNote").value;
+
+      if (!version) { alert("Enter a version number!"); return; }
+
+      const params = new URLSearchParams({ version, note });
+      fetch(`${BASE_URL}/version/update?${params}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => document.getElementById("updateResponse").innerText = JSON.stringify(data, null, 2))
+        .catch(err => document.getElementById("updateResponse").innerText = "Error: " + err);
+    }
+
+    // Increment version
+    function incrementVersion() {
+      const note = document.getElementById("incrementNote").value;
+      const params = new URLSearchParams({ note });
+
+      fetch(`${BASE_URL}/version/increment?${params}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => document.getElementById("incrementResponse").innerText = JSON.stringify(data, null, 2))
+        .catch(err => document.getElementById("incrementResponse").innerText = "Error: " + err);
+    }
+  </script>
+
+</body>
+</html>
